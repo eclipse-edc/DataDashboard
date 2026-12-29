@@ -38,6 +38,5 @@ export {
   DCAT_FIELDS,
   DCAT_FORM_FIELDS,
   dcatPropertyKeys,
-  EuropeanaDcatResourcePropertiesComponent,
 } from './dcat';
 export type { DcatField } from './dcat';

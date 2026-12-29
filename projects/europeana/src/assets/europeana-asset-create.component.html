@@ -88,23 +88,14 @@
       </lib-json-object-input>
     </fieldset>
 
-    <europeana-dcat-distributions
-      class="w-lg block"
-      [distributions]="distributions"
-      (distributionsChange)="distributions = $event"
-    ></europeana-dcat-distributions>
-
-    <!--
-    <europeana-dcat-resource-properties
-      class="w-lg block"
-      layout="properties"
-      [keyPrefix]="distributionKeyPrefix"
-      [properties]="dataAddressProperties"
-      title="Distributions"
-      hint="Enter keys as N.propertyName (e.g. 1.title, 2.mediaType). Stored as distribution.N.propertyName on dataAddress.properties."
-      (propertiesChange)="onDataAddressPropertiesChange($event)"
-    ></europeana-dcat-resource-properties>
-    -->
+    <fieldset class="fieldset w-lg bg-base-200 border border-base-300 p-4 rounded-box">
+      <legend class="fieldset-legend text-sm">Distributions (JSON)</legend>
+      <app-nano-json-editor
+        [data]="distributions()"
+        (dataChange)="distributions.set($event)"
+        [summarizeItem]="summarizeDistribution"
+      ></app-nano-json-editor>
+    </fieldset>
   </div>
 
   <div class="2xl:col-span-2 flex flex-col items-center">

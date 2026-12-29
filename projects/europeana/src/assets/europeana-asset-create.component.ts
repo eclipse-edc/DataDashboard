@@ -1,8 +1,9 @@
-import { Component, EventEmitter, Input, OnChanges, Output, inject } from '@angular/core';
+import { Component, EventEmitter, Input, OnChanges, Output, inject, signal, ViewChild } from '@angular/core';
 import { JsonValue } from '@angular-devkit/core';
 import { FormBuilder, FormGroup, ReactiveFormsModule } from '@angular/forms';
 import { NgClass } from '@angular/common';
 import { AlertComponent, DataAddressFormComponent, JsonObjectInputComponent, } from '@eclipse-edc/dashboard-core';
+import { NanoJsonEditorComponent } from '../shared/nano-json-editor.component';
 import {
   Asset as DspAsset,
   AssetDistribution,
@@ -11,7 +12,7 @@ import {
   EdcConnectorClientError,
   IdResponse,
 } from '@europeana/dsp-connector-client';
-import { dcatFormFields, dcatOwnedKeys, EuropeanaDcatResourcePropertiesComponent, EuropeanaDcatDistributionsComponent } from '../dcat';
+import { dcatFormFields, dcatOwnedKeys, EuropeanaDcatResourcePropertiesComponent } from '../dcat';
 import { optionalLocalValue } from '../jsonld/optional-local-value';
 import { EuropeanaAssetService } from './europeana-asset.service';
 
@@ -23,8 +24,8 @@ import { EuropeanaAssetService } from './europeana-asset.service';
     AlertComponent,
     NgClass,
     JsonObjectInputComponent,
+    NanoJsonEditorComponent,
     DataAddressFormComponent,
-    EuropeanaDcatDistributionsComponent,
     EuropeanaDcatResourcePropertiesComponent,
   ],
   templateUrl: './europeana-asset-create.component.html',
@@ -37,6 +38,8 @@ export class EuropeanaAssetCreateComponent implements OnChanges {
   @Input() asset?: DspAsset;
   @Output() created = new EventEmitter<IdResponse>();
   @Output() updated = new EventEmitter<void>();
+
+  @ViewChild(NanoJsonEditorComponent) distributionsEditor?: NanoJsonEditorComponent;
 
   /** Keys for Resource common fields — resolved from DCAT_FORM_FIELDS catalog in the template. */
   readonly resourceFieldKeys = ['title', 'description', 'publisher'] as const;
@@ -61,7 +64,7 @@ export class EuropeanaAssetCreateComponent implements OnChanges {
   initialProperties: Record<string, JsonValue> = {};
   initialPrivateProperties: Record<string, JsonValue> = {};
   dataAddress?: DataAddress;
-  distributions: AssetDistribution[] = [];
+  readonly distributions = signal<AssetDistribution[]>([]);
 
   /** Latest snapshots emitted by child editors — merged only on submit. */
   private latestResourceProperties: Record<string, JsonValue> = {};
@@ -134,6 +137,17 @@ export class EuropeanaAssetCreateComponent implements OnChanges {
     }
   }
 
+  summarizeDistribution = (dist: Record<string, any>, index: number): string => {
+    const id = dist?.['@id'] || dist?.['id'];
+    const props = dist?.['properties'] as Record<string, any> | undefined;
+    const title = props?.['title'] || props?.['mediaType'] || props?.['format'];
+
+    if (id && title && id !== title) {
+      return `${id} — ${title}`;
+    }
+    return String(id || title || `#${index + 1}`);
+  };
+
   private async updateAssetAndSyncForm(): Promise<void> {
     const assetId = this.asset?.id ?? this.asset?.['@id'];
     const compactedProps = await this.europeanaAssetService.compactForForm(this.asset!.properties);
@@ -174,7 +188,7 @@ export class EuropeanaAssetCreateComponent implements OnChanges {
         ? [rawDistributions]
         : [];
 
-    this.distributions = await Promise.all(
+    this.distributions.set( await Promise.all(
       distArray.map(async dist => {
         const record = dist as Record<string, unknown>;
         const distProps = record['properties']
@@ -195,7 +209,7 @@ export class EuropeanaAssetCreateComponent implements OnChanges {
           record,
         );
       }),
-    );
+    ));
 
     const assetRecord = this.asset as unknown as Record<string, unknown>;
     this.assetForm.patchValue({
@@ -266,8 +280,11 @@ export class EuropeanaAssetCreateComponent implements OnChanges {
       asset.properties['contenttype'] = this.assetForm.value.contenttype;
     }
 
-    if (this.distributions.length > 0 || this.mode === 'update') {
-      asset.distribution = this.distributions.map(dist =>
+    const latestDistributions: AssetDistribution[] =
+      this.distributionsEditor?.getLatestValue() ?? this.distributions();
+
+    if (latestDistributions.length > 0 || this.mode === 'update') {
+      asset.distribution = latestDistributions.map(dist =>
         this.normalizeDistribution(dist, dist as unknown as Record<string, unknown>),
       );
     }
