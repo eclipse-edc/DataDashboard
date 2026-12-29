@@ -1,0 +1,49 @@
+app-nano-json-editor .nanojson-container,
+app-nano-json-editor .pd-json-editor,
+app-nano-json-editor section.pd-json-editor {
+  position: relative !important;
+  top: auto !important;
+  left: auto !important;
+  right: auto !important;
+  bottom: auto !important;
+  inset: auto !important;
+  width: 100% !important;
+  max-width: 100% !important;
+  height: auto !important;
+  min-height: 120px;
+  z-index: 1 !important;
+}
+
+app-nano-json-editor .nanojson-item-summary {
+  display: inline-flex !important;
+  visibility: visible !important;
+  opacity: 1 !important;
+  align-items: center;
+  margin-left: 0.5rem;
+  padding: 0.125rem 0.5rem;
+  font-size: 0.75rem;
+  line-height: 1rem;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  border-radius: 0.25rem;
+  background-color: var(--color-neutral, #1f2937);
+  color: var(--color-neutral-content, #ffffff);
+  pointer-events: none;
+  user-select: none;
+  white-space: nowrap;
+  align-self: center;
+}
+
+.nanojson-container {
+  .pd-json-editor > section > .pd-json-editor-child > .pair-wrapper > .input-group {
+    // 1. Hide the <label> ONLY when the key textarea is empty (:placeholder-shown)
+    > label:has(> textarea[id^="key-"]:placeholder-shown) {
+      display: none !important;
+    }
+
+    // 2. If ':' is rendered as a sibling element right after the empty <label>, hide it too
+    > label:has(> textarea[id^="key-"]:placeholder-shown) + span,
+    > label:has(> textarea[id^="key-"]:placeholder-shown) + label {
+      display: none !important;
+    }
+  }
+}

@@ -33,44 +33,10 @@ export const NANO_JSON_EDITOR_FACTORY = new InjectionToken<NanoJsonEditorFactory
   standalone: true,
   encapsulation: ViewEncapsulation.None,
   template: `<div #host class="nanojson-container w-full" (click)="onHostClick()"></div>`,
-  styles: [`
-    app-nano-json-editor .nanojson-container,
-    app-nano-json-editor .pd-json-editor,
-    app-nano-json-editor section.pd-json-editor {
-      position: relative !important;
-      top: auto !important;
-      left: auto !important;
-      right: auto !important;
-      bottom: auto !important;
-      inset: auto !important;
-      width: 100% !important;
-      max-width: 100% !important;
-      height: auto !important;
-      min-height: 120px;
-      z-index: 1 !important;
-    }
-
-    app-nano-json-editor .nanojson-item-summary {
-      display: inline-flex !important;
-      visibility: visible !important;
-      opacity: 1 !important;
-      align-items: center;
-      margin-left: 0.5rem;
-      padding: 0.125rem 0.5rem;
-      font-size: 0.75rem;
-      line-height: 1rem;
-      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-      border-radius: 0.25rem;
-      background-color: var(--color-neutral, #1f2937);
-      color: var(--color-neutral-content, #ffffff);
-      pointer-events: none;
-      user-select: none;
-      white-space: nowrap;
-      align-self: center;
-    }
-  `],
+  styleUrl: './nano-json-editor.component.scss',
 })
 export class NanoJsonEditorComponent {
+
   private readonly platformId = inject(PLATFORM_ID);
   private readonly createEditor = inject(NANO_JSON_EDITOR_FACTORY);
   private readonly isBrowser = isPlatformBrowser(this.platformId);
@@ -97,7 +63,9 @@ export class NanoJsonEditorComponent {
 
   constructor() {
     afterNextRender(() => {
-      if (!this.isBrowser) return;
+      if (!this.isBrowser) {
+        return;
+      }
 
       const host = this.hostRef().nativeElement;
       const initialJson = JSON.stringify(untracked(this.data) ?? []) ?? '[]';
@@ -134,7 +102,9 @@ export class NanoJsonEditorComponent {
     effect(() => {
       const incoming = this.data();
       const instance = this.editor();
-      if (!instance) return;
+      if (!instance) {
+        return;
+      }
 
       const nextJson = JSON.stringify(incoming ?? []) ?? '[]';
       if (nextJson === this.lastSyncedJson) {
@@ -188,7 +158,9 @@ export class NanoJsonEditorComponent {
     host.querySelectorAll('.nanojson-item-summary').forEach((el) => el.remove());
 
     const summaries = untracked(this.itemSummaries);
-    if (summaries.length === 0) return;
+    if (summaries.length === 0) {
+      return;
+    }
 
     const topGroups = host.querySelectorAll(
       '.pd-json-editor > section > .pd-json-editor-child > .pair-wrapper > .input-group',
@@ -196,7 +168,9 @@ export class NanoJsonEditorComponent {
 
     topGroups.forEach((group, index) => {
       const label = summaries[index] ?? '';
-      if (!label) return;
+      if (!label) {
+        return;
+      }
 
       const badge = document.createElement('span');
       badge.className = 'nanojson-item-summary';
